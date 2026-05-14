@@ -1,61 +1,526 @@
 import 'package:flutter/material.dart';
 import '../models/submission.dart';
 
-class SubmissionDetailScreen extends StatelessWidget {
+class SubmissionDetailScreen extends StatefulWidget {
+
   final Submission submission;
+
+  /// ADD THIS
+  final bool isDarkMode;
 
   const SubmissionDetailScreen({
     super.key,
     required this.submission,
+
+    /// ADD THIS
+    required this.isDarkMode,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Submission Details'),
+  State<SubmissionDetailScreen> createState() =>
+      _SubmissionDetailScreenState();
+}
+
+class _SubmissionDetailScreenState
+    extends State<SubmissionDetailScreen> {
+  final TextEditingController feedbackController =
+      TextEditingController();
+
+  final TextEditingController q1Controller =
+      TextEditingController();
+
+  final TextEditingController q2Controller =
+      TextEditingController();
+
+  final TextEditingController q3Controller =
+      TextEditingController();
+
+  int totalMarks = 0;
+
+  void calculateMarks() {
+    int q1 = int.tryParse(q1Controller.text) ?? 0;
+    int q2 = int.tryParse(q2Controller.text) ?? 0;
+    int q3 = int.tryParse(q3Controller.text) ?? 0;
+
+    setState(() {
+      totalMarks = q1 + q2 + q3;
+    });
+  }
+
+  Widget buildMarkField(
+      String label,
+      TextEditingController controller,
+      ) {
+    return Expanded(
+      child: TextField(
+        style: TextStyle(
+  color: widget.isDarkMode
+      ? Colors.white
+      : Colors.black,
+),
+        controller: controller,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(
+
+  labelText: label,
+
+  labelStyle: TextStyle(
+    color: widget.isDarkMode
+        ? Colors.white70
+        : Colors.black54,
+  ),
+
+  filled: true,
+
+  fillColor: widget.isDarkMode
+      ? Colors.black54
+      : Colors.blue.shade50,
+
+  border: OutlineInputBorder(
+
+    borderRadius:
+    BorderRadius.circular(14),
+
+    borderSide: BorderSide(
+      color: widget.isDarkMode
+          ? Colors.white24
+          : Colors.black12,
+    ),
+  ),
+),
+        onChanged: (value) {
+          calculateMarks();
+        },
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: ListView(
+    );
+  }
+
+  Widget infoTile(
+      IconData icon,
+      String title,
+      String value,
+      ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: widget.isDarkMode
+    ? Colors.black54
+    : Colors.blue.shade50,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: Colors.blue.shade100,
+            child: Icon(icon, color: Colors.blue),
+          ),
+
+          const SizedBox(width: 14),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
               children: [
                 Text(
-                  submission.studentName,
-                  style: const TextStyle(
-                    fontSize: 24,
+                  title,
+                  style: TextStyle(
+  fontWeight: FontWeight.bold,
+
+  color: widget.isDarkMode
+      ? Colors.white70
+      : Colors.black54,
+),
+                ),
+
+                const SizedBox(height: 4),
+
+                Text(
+                  value,
+                  style: TextStyle(
+  fontSize: 16,
+
+  color: widget.isDarkMode
+      ? Colors.white
+      : Colors.black,
+),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final submission = widget.submission;
+
+    return Scaffold(
+      backgroundColor: widget.isDarkMode
+    ? const Color(0xFF121212)
+    : const Color(0xFFF4F7FC),
+
+      appBar: AppBar(
+        backgroundColor:
+    widget.isDarkMode
+        ? Colors.black
+        : Colors.blue,
+        elevation: 0,
+        title: const Text(
+          'Submission Details',
+          style: TextStyle(color: Colors.white),
+        ),
+      ),
+
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+
+          /// TOP HEADER CARD
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: widget.isDarkMode
+    ? [
+        Colors.grey.shade900,
+        Colors.grey.shade800,
+      ]
+    : [
+        Colors.blue.shade700,
+        Colors.blue.shade400,
+      ],
+              ),
+              borderRadius: BorderRadius.circular(24),
+            ),
+
+            child: Row(
+              children: [
+
+                /// STUDENT INFO
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        submission.studentName,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight:
+                          FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Text(
+                        submission.regNumber,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                /// PROFILE PHOTO
+                const CircleAvatar(
+                  radius: 38,
+                  backgroundImage: NetworkImage(
+                    'https://i.pravatar.cc/300',
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          /// ASSIGNMENT DETAILS
+          infoTile(
+            Icons.assignment,
+            'Assignment',
+            submission.assignmentTitle,
+          ),
+
+          infoTile(
+            Icons.calendar_month,
+            'Date Submitted',
+            submission.dateSubmitted,
+          ),
+
+          const SizedBox(height: 10),
+
+          /// ANSWER SECTION
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: widget.isDarkMode
+    ? Colors.grey.shade900
+    : Colors.white,
+              borderRadius:
+              BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 8,
+                ),
+              ],
+            ),
+
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
+              children: [
+
+                Row(
+                  children: [
+                    Icon(
+                      Icons.description,
+                      color: Colors.blue.shade700,
+                    ),
+
+                    const SizedBox(width: 10),
+
+                    Text(
+  'Student Answer',
+                      style: TextStyle(
+                        color: widget.isDarkMode
+    ? Colors.white
+    : Colors.black,
+                        fontSize: 18,
+                        fontWeight:
+                        FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                Text(
+                  submission.answer,
+                  style: TextStyle(
+  fontSize: 16,
+  height: 1.5,
+
+  color: widget.isDarkMode
+      ? Colors.white70
+      : Colors.black87,
+),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          /// MARKING SECTION
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: widget.isDarkMode
+    ? Colors.grey.shade900
+    : Colors.white,
+              borderRadius:
+              BorderRadius.circular(20),
+            ),
+
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
+              children: [
+
+                Text(
+  'Marks Allocation',
+  style: TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.bold,
+
+    color: widget.isDarkMode
+        ? Colors.white
+        : Colors.black,
+  ),
+),
+
+                const SizedBox(height: 20),
+
+                Row(
+                  children: [
+                    buildMarkField(
+                        'Q1',
+                        q1Controller),
+                    const SizedBox(width: 10),
+                    buildMarkField(
+                        'Q2',
+                        q2Controller),
+                    const SizedBox(width: 10),
+                    buildMarkField(
+                        'Q3',
+                        q3Controller),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                Container(
+                  width: double.infinity,
+                  padding:
+                  const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade700,
+                    borderRadius:
+                    BorderRadius.circular(
+                        16),
+                  ),
+
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Total Marks',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 16,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Text(
+                        '$totalMarks / 100',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 34,
+                          fontWeight:
+                          FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          /// LECTURER RESPONSE
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: widget.isDarkMode
+    ? Colors.grey.shade900
+    : Colors.white,
+              borderRadius:
+              BorderRadius.circular(20),
+            ),
+
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
+              children: [
+
+                Text(
+  'Lecturer Feedback',
+                  style: TextStyle(
+                    color: widget.isDarkMode
+    ? Colors.white
+    : Colors.black,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 16),
 
-                Text('Reg Number: ${submission.regNumber}'),
+                TextField(
+  style: TextStyle(
+    color: widget.isDarkMode
+        ? Colors.white
+        : Colors.black,
+  ),
 
-                const SizedBox(height: 10),
+  controller: feedbackController,
+  maxLines: 5,
 
-                Text('Assignment: ${submission.assignmentTitle}'),
+  decoration: InputDecoration(
 
-                const SizedBox(height: 10),
+    hintText:
+    'Write your feedback here...',
 
-                Text('Date Submitted: ${submission.dateSubmitted}'),
+    hintStyle: TextStyle(
+      color: widget.isDarkMode
+          ? Colors.white70
+          : Colors.black54,
+    ),
+
+    filled: true,
+
+    fillColor: widget.isDarkMode
+        ? Colors.black54
+        : Colors.blue.shade50,
+
+    border: OutlineInputBorder(
+      borderRadius:
+      BorderRadius.circular(16),
+
+      borderSide: BorderSide(
+        color: widget.isDarkMode
+            ? Colors.white24
+            : Colors.black12,
+      ),
+    ),
+  ),
+),
 
                 const SizedBox(height: 20),
 
-                const Text(
-                  'Answer:',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style:
+                    ElevatedButton.styleFrom(
+                      backgroundColor:
+                      Colors.blue,
+                      foregroundColor:
+                      Colors.white,
+                      padding:
+                      const EdgeInsets.symmetric(
+                        vertical: 16,
+                      ),
+                      shape:
+                      RoundedRectangleBorder(
+                        borderRadius:
+                        BorderRadius
+                            .circular(16),
+                      ),
+                    ),
+                    onPressed: () {
+                      ScaffoldMessenger.of(
+                          context)
+                          .showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Feedback submitted successfully',
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.send),
+                    label:
+                    const Text('Submit Feedback'),
+                  ),
                 ),
-
-                const SizedBox(height: 8),
-
-                Text(submission.answer),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }

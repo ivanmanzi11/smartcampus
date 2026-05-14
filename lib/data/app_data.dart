@@ -18,19 +18,95 @@ List<AppUser> users = [
 ];
 
 List<Assignment> assignments = [
+
   Assignment(
     title: 'Flutter UI Design',
+
     course: 'Mobile Application Systems',
-    description: 'Design a multi-screen Flutter interface.',
+
+    description:
+    'Design a multi-screen Flutter interface.',
+
     dueDate: 'May 10, 2026',
-    instructions: 'Create clean screens using Scaffold, AppBar, Column, Row, Cards, and Buttons.',
+
+    instructions:
+    'Create clean screens using Scaffold, AppBar, Column, Row, Cards, and Buttons.',
+
+    questions: [
+
+      {
+        "type": "Open",
+
+        "question":
+        "Explain the importance of Flutter widgets.",
+
+        "marks": "10",
+
+        "optionA": "",
+        "optionB": "",
+        "optionC": "",
+        "optionD": "",
+      },
+
+      {
+        "type": "MCQ",
+
+        "question":
+        "Which language is used in Flutter?",
+
+        "marks": "5",
+
+        "optionA": "Java",
+        "optionB": "Python",
+        "optionC": "Dart",
+        "optionD": "C++",
+      },
+    ],
   ),
+
   Assignment(
     title: 'Navigation Practice',
+
     course: 'Mobile Application Systems',
-    description: 'Practice moving between screens using Navigator.',
+
+    description:
+    'Practice moving between screens using Navigator.',
+
     dueDate: 'May 15, 2026',
-    instructions: 'Use Navigator.push and Navigator.pop to move between screens.',
+
+    instructions:
+    'Use Navigator.push and Navigator.pop to move between screens.',
+
+    questions: [
+
+      {
+        "type": "Open",
+
+        "question":
+        "Explain how Navigator.push works.",
+
+        "marks": "10",
+
+        "optionA": "",
+        "optionB": "",
+        "optionC": "",
+        "optionD": "",
+      },
+
+      {
+        "type": "MCQ",
+
+        "question":
+        "Which widget is used for scrolling lists?",
+
+        "marks": "5",
+
+        "optionA": "Container",
+        "optionB": "ListView",
+        "optionC": "Text",
+        "optionD": "Padding",
+      },
+    ],
   ),
 ];
 
