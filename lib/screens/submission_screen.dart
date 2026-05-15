@@ -3,6 +3,7 @@ import '../models/assignment.dart';
 import '../models/user.dart';
 import '../models/submission.dart';
 import '../data/app_data.dart';
+import '../services/storage_service.dart';
 
 class SubmissionScreen extends StatefulWidget {
 
@@ -51,7 +52,7 @@ class _SubmissionScreenState
     }
   }
 
-  void submitWork() {
+  Future<void> submitWork() async {
 
     String finalAnswer = "";
 
@@ -100,6 +101,11 @@ class _SubmissionScreenState
             .substring(0, 10),
       ),
     );
+
+    /// SAVE SUBMISSIONS
+await StorageService
+    .saveSubmissions(
+        submissions);
 
     ScaffoldMessenger.of(context)
         .showSnackBar(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/assignment.dart';
 import '../data/app_data.dart';
+import '../services/storage_service.dart';
 
 class CreateAssignmentScreen extends StatefulWidget {
 
@@ -45,11 +46,12 @@ class _CreateAssignmentScreenState
         "optionB": TextEditingController(),
         "optionC": TextEditingController(),
         "optionD": TextEditingController(),
+        "correctAnswer": "A",
       });
     });
   }
 
-  void createAssignment() {
+  Future<void> createAssignment() async {
 
     if (titleController.text.isEmpty ||
         courseController.text.isEmpty ||
@@ -102,11 +104,19 @@ class _CreateAssignmentScreenState
 
         "optionD":
             question["optionD"].text,
+        
+        "correctAnswer":
+            question["correctAnswer"],
       };
 
     }).toList(),
   ),
 );
+
+/// SAVE ASSIGNMENTS
+await StorageService
+    .saveAssignments(
+        assignments);
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -573,6 +583,105 @@ class _CreateAssignmentScreenState
                         label:
                         'Option D',
                       ),
+
+                      const SizedBox(height: 18),
+
+Text(
+  'Correct Answer',
+
+  style: TextStyle(
+    fontWeight:
+    FontWeight.bold,
+
+    color:
+    widget.isDarkMode
+        ? Colors.white
+        : Colors.black,
+  ),
+),
+
+const SizedBox(height: 10),
+
+Container(
+
+  padding:
+  const EdgeInsets.symmetric(
+    horizontal: 16,
+  ),
+
+  decoration: BoxDecoration(
+
+    color:
+    widget.isDarkMode
+        ? Colors.black54
+        : Colors.blue.shade50,
+
+    borderRadius:
+    BorderRadius.circular(16),
+  ),
+
+  child:
+  DropdownButtonHideUnderline(
+
+    child:
+    DropdownButton<String>(
+
+      value:
+      question["correctAnswer"],
+
+      dropdownColor:
+      widget.isDarkMode
+          ? Colors.grey.shade900
+          : Colors.white,
+
+      style: TextStyle(
+        color:
+        widget.isDarkMode
+            ? Colors.white
+            : Colors.black,
+      ),
+
+      isExpanded: true,
+
+      items: const [
+
+        DropdownMenuItem(
+          value: "A",
+          child:
+          Text("Option A"),
+        ),
+
+        DropdownMenuItem(
+          value: "B",
+          child:
+          Text("Option B"),
+        ),
+
+        DropdownMenuItem(
+          value: "C",
+          child:
+          Text("Option C"),
+        ),
+
+        DropdownMenuItem(
+          value: "D",
+          child:
+          Text("Option D"),
+        ),
+      ],
+
+      onChanged: (value) {
+
+        setState(() {
+
+          question[
+          "correctAnswer"] =
+              value!;
+        });
+      },
+    ),
+  ),
+),
                     ],
                   ],
                 ),

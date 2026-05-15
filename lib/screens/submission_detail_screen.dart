@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/submission.dart';
+import '../services/storage_service.dart';
+import '../data/app_data.dart';
 
 class SubmissionDetailScreen extends StatefulWidget {
 
@@ -36,6 +38,39 @@ class _SubmissionDetailScreenState
       TextEditingController();
 
   int totalMarks = 0;
+
+  @override
+void initState() {
+
+  super.initState();
+
+  /// LOAD EXISTING FEEDBACK
+  feedbackController.text =
+      widget.submission.feedback;
+
+  /// LOAD EXISTING MARKS
+  if (widget.submission
+      .questionMarks.length >= 3) {
+
+    q1Controller.text =
+        widget.submission
+            .questionMarks[0]
+            .toString();
+
+    q2Controller.text =
+        widget.submission
+            .questionMarks[1]
+            .toString();
+
+    q3Controller.text =
+        widget.submission
+            .questionMarks[2]
+            .toString();
+  }
+
+  totalMarks =
+      widget.submission.totalMarks;
+}
 
   void calculateMarks() {
     int q1 = int.tryParse(q1Controller.text) ?? 0;
@@ -219,12 +254,48 @@ class _SubmissionDetailScreenState
                       const SizedBox(height: 8),
 
                       Text(
-                        submission.regNumber,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 16,
-                        ),
-                      ),
+  submission.regNumber,
+
+  style: const TextStyle(
+    color: Colors.white70,
+    fontSize: 16,
+  ),
+),
+
+const SizedBox(height: 10),
+
+Container(
+
+  padding:
+  const EdgeInsets.symmetric(
+    horizontal: 14,
+    vertical: 8,
+  ),
+
+  decoration: BoxDecoration(
+
+    color:
+    submission.graded
+        ? Colors.green
+        : Colors.orange,
+
+    borderRadius:
+    BorderRadius.circular(14),
+  ),
+
+  child: Text(
+
+    submission.graded
+        ? 'GRADED'
+        : 'PENDING',
+
+    style: const TextStyle(
+      color: Colors.white,
+      fontWeight:
+      FontWeight.bold,
+    ),
+  ),
+),
                     ],
                   ),
                 ),
@@ -393,7 +464,7 @@ class _SubmissionDetailScreenState
                       const SizedBox(height: 8),
 
                       Text(
-                        '$totalMarks / 100',
+                        '${widget.submission.totalMarks} / 100',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 34,
@@ -501,17 +572,60 @@ class _SubmissionDetailScreenState
                             .circular(16),
                       ),
                     ),
-                    onPressed: () {
-                      ScaffoldMessenger.of(
-                          context)
-                          .showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Feedback submitted successfully',
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: () async {
+
+  int q1 =
+      int.tryParse(
+          q1Controller.text) ??
+          0;
+
+  int q2 =
+      int.tryParse(
+          q2Controller.text) ??
+          0;
+
+  int q3 =
+      int.tryParse(
+          q3Controller.text) ??
+          0;
+
+  int total =
+      q1 + q2 + q3;
+
+  /// SAVE INTO SUBMISSION
+  widget.submission.questionMarks = [
+    q1,
+    q2,
+    q3,
+  ];
+
+  widget.submission.totalMarks =
+      total;
+
+  widget.submission.feedback =
+      feedbackController.text;
+
+  widget.submission.graded = true;
+
+  /// SAVE UPDATED SUBMISSIONS
+await StorageService
+    .saveSubmissions(
+        submissions);
+
+  setState(() {
+    totalMarks = total;
+  });
+
+  ScaffoldMessenger.of(context)
+      .showSnackBar(
+
+    const SnackBar(
+      content: Text(
+        'Submission graded successfully',
+      ),
+    ),
+  );
+},
                     icon: const Icon(Icons.send),
                     label:
                     const Text('Submit Feedback'),

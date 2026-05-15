@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
+
 import '../data/app_data.dart';
+
+import '../services/storage_service.dart';
+
 import 'signup_screen.dart';
+
 import 'student_home_screen.dart';
+
 import 'lecturer_home_screen.dart';
 
+import '../models/user.dart';
+
 class LoginScreen extends StatefulWidget {
+
   const LoginScreen({super.key});
 
   @override
@@ -23,7 +32,8 @@ class _LoginScreenState
 
   String selectedRole = 'Student';
 
-  void login() {
+  /// UPDATED LOGIN METHOD
+  Future<void> login() async {
 
     final reg =
     regController.text.trim();
@@ -31,12 +41,30 @@ class _LoginScreenState
     final password =
     passwordController.text.trim();
 
-    final foundUser =
-    users.where((user) {
+    /// LOAD SAVED USERS
+    List<AppUser> savedUsers =
+    await StorageService.loadUsers();
 
-      return user.regNumber == reg &&
-          user.password == password &&
-          user.role == selectedRole;
+    /// FIRST APP RUN
+    if (savedUsers.isEmpty) {
+
+      savedUsers = users;
+
+      await StorageService.saveUsers(
+          users);
+    }
+
+    final foundUser =
+    savedUsers.where((user) {
+
+      return user.regNumber ==
+          reg &&
+
+          user.password ==
+              password &&
+
+          user.role ==
+              selectedRole;
 
     }).toList();
 
@@ -63,7 +91,8 @@ class _LoginScreenState
         MaterialPageRoute(
           builder: (_) =>
               StudentHomeScreen(
-                user: foundUser.first,
+                user:
+                foundUser.first,
               ),
         ),
       );
@@ -77,7 +106,8 @@ class _LoginScreenState
         MaterialPageRoute(
           builder: (_) =>
               LecturerHomeScreen(
-                user: foundUser.first,
+                user:
+                foundUser.first,
               ),
         ),
       );
@@ -85,14 +115,21 @@ class _LoginScreenState
   }
 
   Widget buildTextField({
-    required TextEditingController controller,
+
+    required TextEditingController
+    controller,
+
     required String label,
+
     required IconData icon,
+
     bool obscure = false,
   }) {
 
     return TextField(
+
       controller: controller,
+
       obscureText: obscure,
 
       decoration: InputDecoration(
@@ -106,13 +143,15 @@ class _LoginScreenState
 
         filled: true,
 
-        fillColor: Colors.blue.shade50,
+        fillColor:
+        Colors.blue.shade50,
 
         border: OutlineInputBorder(
           borderRadius:
           BorderRadius.circular(18),
 
-          borderSide: BorderSide.none,
+          borderSide:
+          BorderSide.none,
         ),
       ),
     );
@@ -168,7 +207,8 @@ class _LoginScreenState
 
           /// MAIN CONTENT
           Center(
-            child: SingleChildScrollView(
+            child:
+            SingleChildScrollView(
 
               padding:
               const EdgeInsets.all(24),
@@ -178,24 +218,33 @@ class _LoginScreenState
 
                   /// TOP ICON SECTION
                   Container(
+
                     padding:
                     const EdgeInsets.all(26),
 
-                    decoration: BoxDecoration(
+                    decoration:
+                    BoxDecoration(
 
-                      gradient: LinearGradient(
+                      gradient:
+                      LinearGradient(
                         colors: [
-                          Colors.blue.shade700,
-                          Colors.blue.shade400,
+                          Colors.blue
+                              .shade700,
+
+                          Colors.blue
+                              .shade400,
                         ],
                       ),
 
-                      shape: BoxShape.circle,
+                      shape:
+                      BoxShape.circle,
                     ),
 
                     child: const Icon(
                       Icons.school,
+
                       size: 70,
+
                       color: Colors.white,
                     ),
                   ),
@@ -208,8 +257,10 @@ class _LoginScreenState
 
                     style: TextStyle(
                       fontSize: 34,
+
                       fontWeight:
                       FontWeight.bold,
+
                       color: Colors.blue,
                     ),
                   ),
@@ -222,6 +273,7 @@ class _LoginScreenState
                     style: TextStyle(
                       color:
                       Colors.grey.shade700,
+
                       fontSize: 16,
                     ),
                   ),
@@ -230,20 +282,27 @@ class _LoginScreenState
 
                   /// LOGIN CARD
                   Container(
+
                     padding:
                     const EdgeInsets.all(28),
 
-                    decoration: BoxDecoration(
+                    decoration:
+                    BoxDecoration(
 
-                      gradient: LinearGradient(
+                      gradient:
+                      LinearGradient(
                         colors: [
                           Colors.white,
-                          Colors.blue.shade50,
+                          Colors.blue
+                              .shade50,
                         ],
 
-                        begin: Alignment.topLeft,
+                        begin:
+                        Alignment.topLeft,
+
                         end:
-                        Alignment.bottomRight,
+                        Alignment
+                            .bottomRight,
                       ),
 
                       borderRadius:
@@ -252,7 +311,9 @@ class _LoginScreenState
 
                       border: Border.all(
                         color:
-                        Colors.blue.shade100,
+                        Colors.blue
+                            .shade100,
+
                         width: 1.5,
                       ),
 
@@ -263,14 +324,19 @@ class _LoginScreenState
                               .withOpacity(0.15),
 
                           blurRadius: 30,
+
                           spreadRadius: 3,
 
                           offset:
-                          const Offset(0, 10),
+                          const Offset(
+                              0,
+                              10),
                         ),
 
                         const BoxShadow(
-                          color: Colors.black12,
+                          color:
+                          Colors.black12,
+
                           blurRadius: 10,
 
                           offset:
@@ -280,8 +346,10 @@ class _LoginScreenState
                     ),
 
                     child: Column(
+
                       crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      CrossAxisAlignment
+                          .start,
 
                       children: [
 
@@ -290,6 +358,7 @@ class _LoginScreenState
 
                           style: TextStyle(
                             fontSize: 28,
+
                             fontWeight:
                             FontWeight.bold,
                           ),
@@ -302,7 +371,8 @@ class _LoginScreenState
 
                           style: TextStyle(
                             color:
-                            Colors.grey.shade600,
+                            Colors.grey
+                                .shade600,
                           ),
                         ),
 
@@ -310,6 +380,7 @@ class _LoginScreenState
 
                         /// REG NUMBER
                         buildTextField(
+
                           controller:
                           regController,
 
@@ -324,6 +395,7 @@ class _LoginScreenState
 
                         /// PASSWORD
                         buildTextField(
+
                           controller:
                           passwordController,
 
@@ -340,16 +412,19 @@ class _LoginScreenState
 
                         /// ROLE DROPDOWN
                         Container(
+
                           padding:
                           const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 4,
                           ),
 
-                          decoration: BoxDecoration(
+                          decoration:
+                          BoxDecoration(
 
                             color:
-                            Colors.blue.shade50,
+                            Colors.blue
+                                .shade50,
 
                             borderRadius:
                             BorderRadius.circular(
@@ -357,7 +432,8 @@ class _LoginScreenState
 
                             border: Border.all(
                               color: Colors
-                                  .blue.shade100,
+                                  .blue
+                                  .shade100,
 
                               width: 1.5,
                             ),
@@ -372,9 +448,11 @@ class _LoginScreenState
                               value:
                               selectedRole,
 
-                              isExpanded: true,
+                              isExpanded:
+                              true,
 
-                              icon: const Icon(
+                              icon:
+                              const Icon(
                                 Icons
                                     .keyboard_arrow_down_rounded,
 
@@ -392,12 +470,14 @@ class _LoginScreenState
                                 fontSize: 16,
 
                                 fontWeight:
-                                FontWeight.w500,
+                                FontWeight
+                                    .w500,
                               ),
 
                               items: [
 
                                 DropdownMenuItem(
+
                                   value:
                                   'Student',
 
@@ -405,6 +485,7 @@ class _LoginScreenState
                                     children: [
 
                                       Container(
+
                                         padding:
                                         const EdgeInsets
                                             .all(8),
@@ -443,6 +524,7 @@ class _LoginScreenState
                                 ),
 
                                 DropdownMenuItem(
+
                                   value:
                                   'Lecturer',
 
@@ -450,6 +532,7 @@ class _LoginScreenState
                                     children: [
 
                                       Container(
+
                                         padding:
                                         const EdgeInsets
                                             .all(8),
@@ -490,6 +573,7 @@ class _LoginScreenState
                               onChanged: (value) {
 
                                 setState(() {
+
                                   selectedRole =
                                   value!;
                                 });
@@ -502,7 +586,9 @@ class _LoginScreenState
 
                         /// LOGIN BUTTON
                         SizedBox(
-                          width: double.infinity,
+
+                          width:
+                          double.infinity,
 
                           child:
                           ElevatedButton.icon(
@@ -532,19 +618,24 @@ class _LoginScreenState
                               ),
                             ),
 
-                            onPressed: login,
+                            onPressed:
+                            login,
 
-                            icon: const Icon(
+                            icon:
+                            const Icon(
                               Icons.login,
                             ),
 
-                            label: const Text(
+                            label:
+                            const Text(
                               'Login',
 
                               style: TextStyle(
                                 fontSize: 16,
+
                                 fontWeight:
-                                FontWeight.bold,
+                                FontWeight
+                                    .bold,
                               ),
                             ),
                           ),
@@ -554,6 +645,7 @@ class _LoginScreenState
 
                         /// SIGNUP BUTTON
                         Center(
+
                           child:
                           TextButton.icon(
 
@@ -569,11 +661,13 @@ class _LoginScreenState
                               );
                             },
 
-                            icon: const Icon(
+                            icon:
+                            const Icon(
                               Icons.person_add,
                             ),
 
-                            label: const Text(
+                            label:
+                            const Text(
                               'Do not have an account? Sign up',
                             ),
                           ),

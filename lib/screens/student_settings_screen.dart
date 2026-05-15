@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/user.dart';
 import 'login_screen.dart';
 import 'student_profile_screen.dart';
+import 'student_grades_screen.dart';
+import 'student_analytics_screen.dart';
 
 class StudentSettingsScreen
     extends StatefulWidget {
@@ -196,19 +198,70 @@ class _StudentSettingsScreenState
 
           buildDarkModeTile(),
 
-          buildTile(
-            icon: Icons.grade,
-            title: 'Grades',
-            subtitle:
-            'View academic grades',
-          ),
+          GestureDetector(
 
-          buildTile(
-            icon: Icons.bar_chart,
-            title: 'Reports',
-            subtitle:
-            'View reports and analytics',
-          ),
+  onTap: () {
+
+    Navigator.push(
+
+      context,
+
+      MaterialPageRoute(
+        builder: (_) =>
+            StudentGradesScreen(
+
+              user: widget.user,
+
+              isDarkMode:
+              localDarkMode,
+            ),
+      ),
+    );
+  },
+
+  child: buildTile(
+
+    icon: Icons.grade,
+
+    title: 'Grades',
+
+    subtitle:
+    'View academic grades',
+  ),
+),
+
+          GestureDetector(
+
+  onTap: () {
+
+    Navigator.push(
+
+      context,
+
+      MaterialPageRoute(
+
+        builder: (_) =>
+            StudentAnalyticsScreen(
+
+              user: widget.user,
+
+              isDarkMode:
+              localDarkMode,
+            ),
+      ),
+    );
+  },
+
+  child: buildTile(
+
+    icon: Icons.analytics,
+
+    title: 'Analytics',
+
+    subtitle:
+    'View performance analytics',
+  ),
+),
 
           buildLogoutTile(),
         ],

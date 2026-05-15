@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
 import '../models/user.dart';
+import '../services/storage_service.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -24,7 +25,7 @@ class _SignupScreenState
 
   String selectedRole = 'Student';
 
-  void signup() {
+  Future<void> signup() async {
 
     if (nameController.text.isEmpty ||
         regController.text.isEmpty ||
@@ -57,6 +58,10 @@ class _SignupScreenState
         role: selectedRole,
       ),
     );
+
+    /// SAVE USERS PERMANENTLY
+    await StorageService.saveUsers(
+        users);
 
     ScaffoldMessenger.of(context)
         .showSnackBar(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/user.dart';
+import '../services/storage_service.dart';
 
 class StudentProfileScreen
     extends StatefulWidget {
@@ -201,40 +202,40 @@ class _StudentProfileScreenState
                 ),
               ),
 
-              onPressed: () {
+              onPressed: () async {
 
-                setState(() {
+  setState(() {
 
-                  widget.user.fullName =
-                      nameController.text;
+    widget.user.fullName =
+        nameController.text;
 
-                  widget.user.password =
-                      passwordController
-                          .text;
+    widget.user.password =
+        passwordController.text;
 
-                  widget.user.email =
-                      emailController
-                          .text;
+    widget.user.email =
+        emailController.text;
 
-                  widget.user.phoneNumber =
-                      phoneController
-                          .text;
+    widget.user.phoneNumber =
+        phoneController.text;
 
-                  widget.user.profileImage =
-                      selectedImage;
-                });
+    widget.user.profileImage =
+        selectedImage;
+  });
 
-                ScaffoldMessenger.of(
-                    context)
-                    .showSnackBar(
+  /// SAVE USER LOCALLY
+  await StorageService.saveUser(
+      widget.user);
 
-                  const SnackBar(
-                    content: Text(
-                      'Profile updated successfully',
-                    ),
-                  ),
-                );
-              },
+  ScaffoldMessenger.of(context)
+      .showSnackBar(
+
+    const SnackBar(
+      content: Text(
+        'Profile updated successfully',
+      ),
+    ),
+  );
+},
 
               icon:
               const Icon(Icons.save),

@@ -5,6 +5,7 @@ import 'create_assignment_screen.dart';
 import 'submissions_screen.dart';
 import 'login_screen.dart';
 import 'settings_screen.dart';
+import '../services/storage_service.dart';
 
 class LecturerHomeScreen extends StatefulWidget {
 
@@ -30,6 +31,41 @@ class _LecturerHomeScreenState
   void refresh() {
     setState(() {});
   }
+
+  Future<void> loadSavedData() async {
+
+  /// LOAD ASSIGNMENTS
+  final savedAssignments =
+
+  await StorageService
+      .loadAssignments();
+
+  if (savedAssignments
+      .isNotEmpty) {
+
+    assignments.clear();
+
+    assignments.addAll(
+        savedAssignments);
+  }
+
+  /// LOAD SUBMISSIONS
+  final savedSubmissions =
+
+  await StorageService
+      .loadSubmissions();
+
+  if (savedSubmissions
+      .isNotEmpty) {
+
+    submissions.clear();
+
+    submissions.addAll(
+        savedSubmissions);
+  }
+
+  setState(() {});
+}
 
   void deleteAssignment(int index) {
 
@@ -101,6 +137,13 @@ class _LecturerHomeScreenState
   }
 
   @override
+  void initState() {
+
+  super.initState();
+
+  loadSavedData();
+}
+
   Widget build(BuildContext context) {
 
     final filteredAssignments =
