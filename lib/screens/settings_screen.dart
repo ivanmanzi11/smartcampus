@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+
 import 'login_screen.dart';
 import 'profile_screen.dart';
+
 import '../models/user.dart';
+
+import 'lecturer_grades_screen.dart';
+import 'lecturer_analytics_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
 
@@ -13,14 +18,14 @@ class SettingsScreen extends StatefulWidget {
   final AppUser user;
 
   const SettingsScreen({
-  super.key,
+    super.key,
 
-  required this.isDarkMode,
+    required this.isDarkMode,
 
-  required this.onThemeChanged,
+    required this.onThemeChanged,
 
-  required this.user,
-});
+    required this.user,
+  });
 
   @override
   State<SettingsScreen> createState() =>
@@ -72,7 +77,7 @@ class _SettingsScreenState
       body: ListView(
 
         padding:
-        const EdgeInsets.all(20),
+        const EdgeInsets.all(18),
 
         children: [
 
@@ -80,7 +85,7 @@ class _SettingsScreenState
           Container(
 
             padding:
-            const EdgeInsets.all(20),
+            const EdgeInsets.all(14),
 
             decoration: BoxDecoration(
 
@@ -98,48 +103,51 @@ class _SettingsScreenState
               ),
 
               borderRadius:
-              BorderRadius.circular(28),
+              BorderRadius.circular(22),
             ),
 
             child: Row(
               children: [
 
                 CircleAvatar(
-  radius: 38,
+                  radius: 30,
 
-  backgroundImage:
-  AssetImage(
-    widget.user.profileImage,
-  ),
-),
+                  backgroundImage:
+                  AssetImage(
+                    widget.user.profileImage,
+                  ),
+                ),
 
-                const SizedBox(width: 18),
+                const SizedBox(width: 14),
 
                 Expanded(
                   child: Column(
                     crossAxisAlignment:
                     CrossAxisAlignment.start,
 
-                    children: const [
+                    children: [
 
                       Text(
-                        'SmartCampus User',
+                        widget.user.fullName,
 
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 22,
+                          fontSize: 20,
                           fontWeight:
                           FontWeight.bold,
                         ),
                       ),
 
-                      SizedBox(height: 6),
+                      const SizedBox(height: 4),
 
-                      Text(
-                        'Academic Management System',
+                      const Text(
+                        'Lecturer',
 
                         style: TextStyle(
-                          color: Colors.white70,
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight:
+                          FontWeight.bold,
                         ),
                       ),
                     ],
@@ -149,36 +157,44 @@ class _SettingsScreenState
             ),
           ),
 
-          const SizedBox(height: 30),
+          const SizedBox(height: 24),
 
           /// ACCOUNT
           GestureDetector(
 
-  onTap: () async{
+            onTap: () async {
 
-    await Navigator.push(
+              await Navigator.push(
 
-  context,
+                context,
 
-  MaterialPageRoute(
-    builder: (_) =>
-        ProfileScreen(
-          user: widget.user,
-          isDarkMode: localDarkMode,
-        ),
-  ),
-);
+                MaterialPageRoute(
+                  builder: (_) =>
+                      ProfileScreen(
 
-setState(() {});
-  },
+                        user:
+                        widget.user,
 
-  child: buildSettingTile(
-    icon: Icons.person,
-    title: 'Account / Profile',
-    subtitle:
-    'Manage account information',
-  ),
-),
+                        isDarkMode:
+                        localDarkMode,
+                      ),
+                ),
+              );
+
+              setState(() {});
+            },
+
+            child: buildSettingTile(
+
+              icon: Icons.person,
+
+              title:
+              'Account / Profile',
+
+              subtitle:
+              'Manage account information',
+            ),
+          ),
 
           /// DARK MODE
           Container(
@@ -189,14 +205,16 @@ setState(() {});
 
             decoration: BoxDecoration(
 
-              color: localDarkMode
+              color:
+              localDarkMode
                   ? Colors.grey.shade900
                   : Colors.white,
 
               borderRadius:
-              BorderRadius.circular(22),
+              BorderRadius.circular(
+                  20),
 
-              boxShadow: [
+              boxShadow: const [
                 BoxShadow(
                   color: Colors.black12,
                   blurRadius: 6,
@@ -211,7 +229,8 @@ setState(() {});
               onChanged: (value) {
 
                 setState(() {
-                  localDarkMode = value;
+                  localDarkMode =
+                      value;
                 });
 
                 widget.onThemeChanged(
@@ -235,6 +254,8 @@ setState(() {});
                   fontWeight:
                   FontWeight.bold,
 
+                  fontSize: 16,
+
                   color:
                   localDarkMode
                       ? Colors.white
@@ -246,6 +267,9 @@ setState(() {});
                 'Change app appearance',
 
                 style: TextStyle(
+
+                  fontSize: 13,
+
                   color:
                   localDarkMode
                       ? Colors.white70
@@ -256,19 +280,65 @@ setState(() {});
           ),
 
           /// GRADES
-          buildSettingTile(
-            icon: Icons.grade,
-            title: 'Grades',
-            subtitle:
-            'View academic grades',
+          GestureDetector(
+
+            onTap: () {
+
+              Navigator.push(
+
+                context,
+
+                MaterialPageRoute(
+                  builder: (_) =>
+                      LecturerGradesScreen(
+
+                        isDarkMode:
+                        localDarkMode,
+                      ),
+                ),
+              );
+            },
+
+            child: buildSettingTile(
+
+              icon: Icons.grade,
+
+              title: 'Grades',
+
+              subtitle:
+              'View grading performance',
+            ),
           ),
 
-          /// REPORTS
-          buildSettingTile(
-            icon: Icons.bar_chart,
-            title: 'Reports',
-            subtitle:
-            'View reports and analytics',
+          /// ANALYTICS
+          GestureDetector(
+
+            onTap: () {
+
+              Navigator.push(
+
+                context,
+
+                MaterialPageRoute(
+                  builder: (_) =>
+                      LecturerAnalyticsScreen(
+
+                        isDarkMode:
+                        localDarkMode,
+                      ),
+                ),
+              );
+            },
+
+            child: buildSettingTile(
+
+              icon: Icons.bar_chart,
+
+              title: 'Analytics',
+
+              subtitle:
+              'View reports and analytics',
+            ),
           ),
 
           /// LOGOUT
@@ -276,20 +346,77 @@ setState(() {});
 
             onTap: () {
 
-              Navigator.pushReplacement(
-                context,
+              showDialog(
 
-                MaterialPageRoute(
-                  builder: (_) =>
-                  const LoginScreen(),
-                ),
+                context: context,
+
+                builder: (context) {
+
+                  return AlertDialog(
+
+                    title: const Text(
+                      'Logout',
+                    ),
+
+                    content: const Text(
+                      'Are you sure you want to logout?',
+                    ),
+
+                    actions: [
+
+                      /// CANCEL BUTTON
+                      TextButton(
+
+                        onPressed: () {
+
+                          Navigator.pop(
+                              context);
+                        },
+
+                        child: const Text(
+                          'Cancel',
+                        ),
+                      ),
+
+                      /// LOGOUT BUTTON
+                      ElevatedButton(
+
+                        style:
+                        ElevatedButton.styleFrom(
+                          backgroundColor:
+                          Colors.red,
+
+                          foregroundColor:
+                          Colors.white,
+                        ),
+
+                        onPressed: () {
+
+                          Navigator.pushReplacement(
+
+                            context,
+
+                            MaterialPageRoute(
+                              builder: (_) =>
+                              const LoginScreen(),
+                            ),
+                          );
+                        },
+
+                        child: const Text(
+                          'Logout',
+                        ),
+                      ),
+                    ],
+                  );
+                },
               );
             },
 
             child: Container(
 
               padding:
-              const EdgeInsets.all(18),
+              const EdgeInsets.all(14),
 
               decoration: BoxDecoration(
 
@@ -298,7 +425,7 @@ setState(() {});
 
                 borderRadius:
                 BorderRadius.circular(
-                    22),
+                    20),
               ),
 
               child: Row(
@@ -316,7 +443,7 @@ setState(() {});
                       'Logout',
 
                       style: TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight:
                         FontWeight.bold,
 
@@ -328,7 +455,7 @@ setState(() {});
                   const Icon(
                     Icons.arrow_forward_ios,
                     color: Colors.red,
-                    size: 18,
+                    size: 16,
                   ),
                 ],
               ),
@@ -354,14 +481,15 @@ setState(() {});
 
       decoration: BoxDecoration(
 
-        color: localDarkMode
+        color:
+        localDarkMode
             ? Colors.grey.shade900
             : Colors.white,
 
         borderRadius:
-        BorderRadius.circular(22),
+        BorderRadius.circular(20),
 
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Colors.black12,
             blurRadius: 6,
@@ -371,7 +499,15 @@ setState(() {});
 
       child: ListTile(
 
+        contentPadding:
+        const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 2,
+        ),
+
         leading: CircleAvatar(
+
+          radius: 22,
 
           backgroundColor:
           Colors.blue.shade100,
@@ -379,6 +515,7 @@ setState(() {});
           child: Icon(
             icon,
             color: Colors.blue,
+            size: 20,
           ),
         ),
 
@@ -388,6 +525,8 @@ setState(() {});
           style: TextStyle(
             fontWeight:
             FontWeight.bold,
+
+            fontSize: 16,
 
             color:
             localDarkMode
@@ -400,6 +539,9 @@ setState(() {});
           subtitle,
 
           style: TextStyle(
+
+            fontSize: 13,
+
             color:
             localDarkMode
                 ? Colors.white70
@@ -409,7 +551,7 @@ setState(() {});
 
         trailing: Icon(
           Icons.arrow_forward_ios,
-          size: 18,
+          size: 16,
 
           color:
           localDarkMode

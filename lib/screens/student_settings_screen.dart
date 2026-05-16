@@ -423,61 +423,139 @@ class _StudentSettingsScreenState
 
   Widget buildLogoutTile() {
 
-    return GestureDetector(
+  return GestureDetector(
 
-      onTap: () {
+    onTap: () {
 
-        Navigator.pushReplacement(
-          context,
+      showDialog(
 
-          MaterialPageRoute(
-            builder: (_) =>
-            const LoginScreen(),
-          ),
-        );
-      },
+        context: context,
 
-      child: Container(
+        builder: (context) {
 
-        padding:
-        const EdgeInsets.all(18),
+          return AlertDialog(
 
-        decoration: BoxDecoration(
+            backgroundColor:
+            localDarkMode
+                ? Colors.grey.shade900
+                : Colors.white,
 
-          color:
-          Colors.red.shade100,
+            title: Text(
 
-          borderRadius:
-          BorderRadius.circular(
-              22),
-        ),
+              'Logout',
 
-        child: Row(
-          children: [
+              style: TextStyle(
 
-            const Icon(
-              Icons.logout,
-              color: Colors.red,
-            ),
-
-            const SizedBox(width: 14),
-
-            const Expanded(
-              child: Text(
-                'Logout',
-
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight:
-                  FontWeight.bold,
-
-                  color: Colors.red,
-                ),
+                color:
+                localDarkMode
+                    ? Colors.white
+                    : Colors.black,
               ),
             ),
-          ],
-        ),
+
+            content: Text(
+
+              'Are you sure you want to logout?',
+
+              style: TextStyle(
+
+                color:
+                localDarkMode
+                    ? Colors.white70
+                    : Colors.black87,
+              ),
+            ),
+
+            actions: [
+
+              TextButton(
+
+                onPressed: () {
+
+                  Navigator.pop(
+                      context);
+                },
+
+                child: const Text(
+                    'Cancel'),
+              ),
+
+              ElevatedButton(
+
+                style:
+                ElevatedButton.styleFrom(
+
+                  backgroundColor:
+                  Colors.red,
+
+                  foregroundColor:
+                  Colors.white,
+                ),
+
+                onPressed: () {
+
+                  Navigator.pushReplacement(
+
+                    context,
+
+                    MaterialPageRoute(
+                      builder: (_) =>
+                      const LoginScreen(),
+                    ),
+                  );
+                },
+
+                child:
+                const Text(
+                    'Confirm'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+
+    child: Container(
+
+      padding:
+      const EdgeInsets.all(18),
+
+      decoration: BoxDecoration(
+
+        color:
+        Colors.red.shade100,
+
+        borderRadius:
+        BorderRadius.circular(
+            22),
       ),
-    );
-  }
+
+      child: Row(
+        children: [
+
+          const Icon(
+            Icons.logout,
+            color: Colors.red,
+          ),
+
+          const SizedBox(width: 14),
+
+          const Expanded(
+            child: Text(
+              'Logout',
+
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight:
+                FontWeight.bold,
+
+                color: Colors.red,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 }

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+
 import '../models/assignment.dart';
 import '../models/user.dart';
 import '../models/submission.dart';
+
 import '../data/app_data.dart';
 import '../services/storage_service.dart';
 
 class SubmissionScreen extends StatefulWidget {
 
   final Assignment assignment;
+
   final AppUser user;
 
   /// DARK MODE
@@ -15,8 +18,11 @@ class SubmissionScreen extends StatefulWidget {
 
   const SubmissionScreen({
     super.key,
+
     required this.assignment,
+
     required this.user,
+
     required this.isDarkMode,
   });
 
@@ -31,20 +37,31 @@ class _SubmissionScreenState
   Map<int, TextEditingController>
   openControllers = {};
 
-  Map<int, String> mcqAnswers = {};
+  Map<int, String>
+  mcqAnswers = {};
 
   @override
   void initState() {
+
     super.initState();
 
-    for (int i = 0;
-    i < widget.assignment.questions.length;
-    i++) {
+    for (
+    int i = 0;
+
+    i < widget
+        .assignment
+        .questions
+        .length;
+
+    i++
+    ) {
 
       var question =
-      widget.assignment.questions[i];
+      widget.assignment
+          .questions[i];
 
-      if (question["type"] == "Open") {
+      if (question["type"] ==
+          "Open") {
 
         openControllers[i] =
             TextEditingController();
@@ -54,36 +71,59 @@ class _SubmissionScreenState
 
   Future<void> submitWork() async {
 
-    String finalAnswer = "";
+    List<Map<String, dynamic>>
+    answers = [];
 
-    for (int i = 0;
-    i < widget.assignment.questions.length;
-    i++) {
+    for (
+    int i = 0;
+
+    i < widget
+        .assignment
+        .questions
+        .length;
+
+    i++
+    ) {
 
       var question =
-      widget.assignment.questions[i];
+      widget.assignment
+          .questions[i];
 
-      finalAnswer +=
-      "\nQuestion ${i + 1}: ${question["question"]}\n";
+      /// OPEN QUESTION
+      if (question["type"] ==
+          "Open") {
 
-      if (question["type"] == "Open") {
+        answers.add({
 
-        finalAnswer +=
-        "Answer: ${openControllers[i]?.text ?? ""}\n";
+          "questionIndex":
+          i,
+
+          "answer":
+          openControllers[i]
+              ?.text ??
+              "",
+        });
       }
 
+      /// MCQ QUESTION
       else {
 
-        finalAnswer +=
-        "Selected Answer: ${mcqAnswers[i] ?? ""}\n";
-      }
+        answers.add({
 
-      finalAnswer +=
-      "-----------------------------------\n";
+          "questionIndex":
+          i,
+
+          "answer":
+          mcqAnswers[i]
+              ?? "",
+        });
+      }
     }
 
     submissions.add(
+
       Submission(
+
         studentName:
         widget.user.fullName,
 
@@ -93,7 +133,8 @@ class _SubmissionScreenState
         assignmentTitle:
         widget.assignment.title,
 
-        answer: finalAnswer,
+        answers:
+        answers,
 
         dateSubmitted:
         DateTime.now()
@@ -103,13 +144,16 @@ class _SubmissionScreenState
     );
 
     /// SAVE SUBMISSIONS
-await StorageService
-    .saveSubmissions(
+    await StorageService
+        .saveSubmissions(
         submissions);
 
-    ScaffoldMessenger.of(context)
+    ScaffoldMessenger.of(
+        context)
         .showSnackBar(
+
       const SnackBar(
+
         content: Text(
           'Assignment submitted successfully',
         ),
@@ -117,6 +161,7 @@ await StorageService
     );
 
     Navigator.pop(context);
+
     Navigator.pop(context);
   }
 
@@ -128,7 +173,8 @@ await StorageService
 
     return Scaffold(
 
-      backgroundColor: isDarkMode
+      backgroundColor:
+      isDarkMode
           ? const Color(0xFF121212)
           : const Color(0xFFF4F7FC),
 
@@ -151,13 +197,17 @@ await StorageService
       ),
 
       body: ListView(
-        padding: const EdgeInsets.all(20),
+
+        padding:
+        const EdgeInsets.all(18),
 
         children: [
 
           /// HEADER
           Container(
-            padding: const EdgeInsets.all(20),
+
+            padding:
+            const EdgeInsets.all(14),
 
             decoration: BoxDecoration(
 
@@ -174,14 +224,14 @@ await StorageService
               ),
 
               borderRadius:
-              BorderRadius.circular(26),
+              BorderRadius.circular(22),
             ),
 
             child: Row(
               children: [
 
                 const CircleAvatar(
-                  radius: 34,
+                  radius: 30,
 
                   backgroundImage:
                   NetworkImage(
@@ -189,7 +239,7 @@ await StorageService
                   ),
                 ),
 
-                const SizedBox(width: 18),
+                const SizedBox(width: 14),
 
                 Expanded(
                   child: Column(
@@ -204,13 +254,13 @@ await StorageService
                         style:
                         const TextStyle(
                           color: Colors.white,
-                          fontSize: 24,
+                          fontSize: 20,
                           fontWeight:
                           FontWeight.bold,
                         ),
                       ),
 
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
 
                       Text(
                         widget.assignment.title,
@@ -219,6 +269,43 @@ await StorageService
                         const TextStyle(
                           color:
                           Colors.white70,
+
+                          fontSize: 13,
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      Container(
+
+                        padding:
+                        const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+
+                        decoration: BoxDecoration(
+
+                          color:
+                          Colors.white24,
+
+                          borderRadius:
+                          BorderRadius.circular(
+                              12),
+                        ),
+
+                        child: Text(
+
+                          'Total Marks: ${widget.assignment.totalMarks}',
+
+                          style:
+                          const TextStyle(
+                            color:
+                            Colors.white,
+
+                            fontWeight:
+                            FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -228,7 +315,7 @@ await StorageService
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
 
           /// QUESTIONS
           ...widget.assignment.questions
@@ -242,12 +329,13 @@ await StorageService
             entry.value;
 
             return Container(
+
               margin:
               const EdgeInsets.only(
-                  bottom: 22),
+                  bottom: 16),
 
               padding:
-              const EdgeInsets.all(18),
+              const EdgeInsets.all(14),
 
               decoration: BoxDecoration(
 
@@ -256,14 +344,15 @@ await StorageService
                     : Colors.white,
 
                 borderRadius:
-                BorderRadius.circular(24),
+                BorderRadius.circular(
+                    20),
 
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(
                     color: Colors.black12,
                     blurRadius: 6,
                     offset:
-                    const Offset(0, 3),
+                    Offset(0, 3),
                   ),
                 ],
               ),
@@ -279,6 +368,9 @@ await StorageService
                     children: [
 
                       CircleAvatar(
+
+                        radius: 22,
+
                         backgroundColor:
                         Colors.blue
                             .shade100,
@@ -298,15 +390,16 @@ await StorageService
                         ),
                       ),
 
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 12),
 
                       Expanded(
                         child: Text(
+
                           question["question"],
 
                           style:
                           TextStyle(
-                            fontSize: 18,
+                            fontSize: 16,
 
                             fontWeight:
                             FontWeight
@@ -325,45 +418,88 @@ await StorageService
 
                   const SizedBox(height: 14),
 
-                  /// MARKS
-                  Container(
-                    padding:
-                    const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
+                  /// MARKS + TYPE
+                  Row(
+                    children: [
 
-                    decoration: BoxDecoration(
-                      color:
-                      Colors.orange
-                          .shade100,
+                      Container(
 
-                      borderRadius:
-                      BorderRadius.circular(
-                          14),
-                    ),
+                        padding:
+                        const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
 
-                    child: Text(
-                      '${question["marks"]} Marks',
+                        decoration: BoxDecoration(
+                          color:
+                          Colors.orange
+                              .shade100,
 
-                      style: TextStyle(
-                        color:
-                        Colors.orange
-                            .shade900,
+                          borderRadius:
+                          BorderRadius.circular(
+                              12),
+                        ),
 
-                        fontWeight:
-                        FontWeight.bold,
+                        child: Text(
+
+                          '${question["marks"]} Marks',
+
+                          style: TextStyle(
+                            color:
+                            Colors.orange
+                                .shade900,
+
+                            fontWeight:
+                            FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
+
+                      const SizedBox(width: 10),
+
+                      Container(
+
+                        padding:
+                        const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+
+                        decoration: BoxDecoration(
+                          color:
+                          Colors.blue
+                              .shade100,
+
+                          borderRadius:
+                          BorderRadius.circular(
+                              12),
+                        ),
+
+                        child: Text(
+
+                          question["type"],
+
+                          style: TextStyle(
+                            color:
+                            Colors.blue
+                                .shade700,
+
+                            fontWeight:
+                            FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
 
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
 
                   /// OPEN QUESTION
                   if (question["type"] ==
                       "Open") ...[
 
                     TextField(
+
                       controller:
                       openControllers[
                       index],
@@ -378,6 +514,7 @@ await StorageService
 
                       decoration:
                       InputDecoration(
+
                         hintText:
                         'Write your answer here...',
 
@@ -404,7 +541,7 @@ await StorageService
                           borderRadius:
                           BorderRadius
                               .circular(
-                              18),
+                              16),
 
                           borderSide:
                           BorderSide.none,
@@ -419,24 +556,28 @@ await StorageService
 
                     buildMCQOption(
                       index,
+                      "A",
                       question["optionA"],
                       isDarkMode,
                     ),
 
                     buildMCQOption(
                       index,
+                      "B",
                       question["optionB"],
                       isDarkMode,
                     ),
 
                     buildMCQOption(
                       index,
+                      "C",
                       question["optionC"],
                       isDarkMode,
                     ),
 
                     buildMCQOption(
                       index,
+                      "D",
                       question["optionD"],
                       isDarkMode,
                     ),
@@ -446,7 +587,7 @@ await StorageService
             );
           }),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
 
           /// SUBMIT BUTTON
           SizedBox(
@@ -456,6 +597,7 @@ await StorageService
 
               style:
               ElevatedButton.styleFrom(
+
                 backgroundColor:
                 Colors.blue,
 
@@ -464,14 +606,14 @@ await StorageService
 
                 padding:
                 const EdgeInsets.symmetric(
-                  vertical: 18,
+                  vertical: 16,
                 ),
 
                 shape:
                 RoundedRectangleBorder(
                   borderRadius:
                   BorderRadius.circular(
-                      18),
+                      16),
                 ),
               ),
 
@@ -499,15 +641,18 @@ await StorageService
   }
 
   Widget buildMCQOption(
+
       int index,
+      String optionLetter,
       String option,
       bool isDarkMode,
       ) {
 
     return Container(
+
       margin:
       const EdgeInsets.only(
-          bottom: 14),
+          bottom: 12),
 
       decoration: BoxDecoration(
 
@@ -521,7 +666,7 @@ await StorageService
 
       child: RadioListTile<String>(
 
-        value: option,
+        value: optionLetter,
 
         groupValue:
         mcqAnswers[index],
@@ -529,7 +674,8 @@ await StorageService
         activeColor: Colors.blue,
 
         title: Text(
-          option,
+
+          '$optionLetter. $option',
 
           style: TextStyle(
             color: isDarkMode
@@ -541,6 +687,7 @@ await StorageService
         onChanged: (value) {
 
           setState(() {
+
             mcqAnswers[index] =
             value!;
           });

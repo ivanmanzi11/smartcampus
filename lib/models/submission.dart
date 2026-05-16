@@ -6,7 +6,9 @@ class Submission {
 
   final String assignmentTitle;
 
-  final String answer;
+  /// ANSWERS PER QUESTION
+  List<Map<String, dynamic>>
+  answers;
 
   final String dateSubmitted;
 
@@ -30,7 +32,7 @@ class Submission {
 
     required this.assignmentTitle,
 
-    required this.answer,
+    required this.answers,
 
     required this.dateSubmitted,
 
@@ -57,8 +59,8 @@ class Submission {
       "assignmentTitle":
       assignmentTitle,
 
-      "answer":
-      answer,
+      "answers":
+      answers,
 
       "dateSubmitted":
       dateSubmitted,
@@ -92,8 +94,11 @@ class Submission {
       assignmentTitle:
       json["assignmentTitle"],
 
-      answer:
-      json["answer"],
+      answers:
+      List<Map<String, dynamic>>
+          .from(
+        json["answers"],
+      ),
 
       dateSubmitted:
       json["dateSubmitted"],

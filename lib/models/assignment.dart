@@ -14,6 +14,9 @@ class Assignment {
   final List<Map<String, dynamic>>
   questions;
 
+  /// TOTAL MARKS
+  final int totalMarks;
+
   Assignment({
 
     required this.title,
@@ -27,6 +30,8 @@ class Assignment {
     required this.instructions,
 
     required this.questions,
+
+    required this.totalMarks,
   });
 
   /// CONVERT TO JSON
@@ -51,6 +56,9 @@ class Assignment {
 
       "questions":
       questions,
+
+      "totalMarks":
+      totalMarks,
     };
   }
 
@@ -80,6 +88,9 @@ class Assignment {
           .from(
         json["questions"],
       ),
+
+      totalMarks:
+      json["totalMarks"],
     );
   }
 }

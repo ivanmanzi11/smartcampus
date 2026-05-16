@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import '../models/user.dart';
+import '../models/assignment.dart';
 
 import '../data/app_data.dart';
 
@@ -27,60 +28,82 @@ class StudentAnalyticsScreen
 
     final studentSubmissions =
 
-submissions.where((submission) {
+    submissions.where((submission) {
 
-  return submission.regNumber ==
-      user.regNumber;
+      return submission.regNumber ==
+          user.regNumber;
 
-}).toList();
+    }).toList();
 
+    /// GRAPH POINTS
     List<FlSpot> graphPoints = [];
 
-    for (int i = 0;
-    i < studentSubmissions.length;
-    i++) {
-
-      graphPoints.add(
-
-        FlSpot(
-          i.toDouble(),
-
-          studentSubmissions[i]
-              .totalMarks
-              .toDouble(),
-        ),
-      );
-    }
-
+    /// STATISTICS
     double average = 0;
 
-    int highest = 0;
+    double highest = 0;
 
-    int lowest = 100;
+    double lowest = 100;
 
     if (studentSubmissions
         .isNotEmpty) {
 
-      int total = 0;
+      double total = 0;
 
-      for (var submission
-      in studentSubmissions) {
+      for (
+      int i = 0;
 
-        total +=
-            submission.totalMarks;
+      i < studentSubmissions.length;
 
-        if (submission.totalMarks
-            > highest) {
+      i++
+      ) {
+
+        final submission =
+        studentSubmissions[i];
+
+        final assignment =
+        assignments.firstWhere(
+
+              (a) =>
+
+          a.title ==
+              submission
+                  .assignmentTitle,
+        );
+
+        double percentage =
+
+            (
+                submission.totalMarks /
+                    assignment.totalMarks
+            ) * 100;
+
+        /// GRAPH
+        graphPoints.add(
+
+          FlSpot(
+            i.toDouble(),
+            percentage,
+          ),
+        );
+
+        /// TOTAL
+        total += percentage;
+
+        /// HIGHEST
+        if (percentage >
+            highest) {
 
           highest =
-              submission.totalMarks;
+              percentage;
         }
 
-        if (submission.totalMarks
-            < lowest) {
+        /// LOWEST
+        if (percentage <
+            lowest) {
 
           lowest =
-              submission.totalMarks;
+              percentage;
         }
       }
 
@@ -194,8 +217,7 @@ submissions.where((submission) {
                 child: buildStatCard(
                   title: 'Average',
                   value:
-                  average
-                      .toStringAsFixed(1),
+                  '${average.toStringAsFixed(1)}%',
 
                   icon:
                   Icons.analytics,
@@ -214,7 +236,7 @@ submissions.where((submission) {
                 child: buildStatCard(
                   title: 'Highest',
                   value:
-                  highest.toString(),
+                  '${highest.toStringAsFixed(0)}%',
 
                   icon:
                   Icons.trending_up,
@@ -238,7 +260,7 @@ submissions.where((submission) {
                 child: buildStatCard(
                   title: 'Lowest',
                   value:
-                  lowest.toString(),
+                  '${lowest.toStringAsFixed(0)}%',
 
                   icon:
                   Icons.trending_down,

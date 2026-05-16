@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/user.dart';
+import '../models/assignment.dart';
+
 import '../data/app_data.dart';
 
 class StudentGradesScreen
@@ -27,23 +29,41 @@ class StudentGradesScreen
 
     }).toList();
 
-    int totalScore = 0;
-
-    for (var submission
-    in studentSubmissions) {
-
-      totalScore +=
-          submission.totalMarks;
-    }
-
-    double average = 0;
+    /// AVERAGE PERCENTAGE
+    double averagePercentage = 0;
 
     if (studentSubmissions
         .isNotEmpty) {
 
-      average =
-          totalScore /
-              studentSubmissions.length;
+      double total = 0;
+
+      for (var submission
+      in studentSubmissions) {
+
+        final assignment =
+        assignments.firstWhere(
+
+              (a) =>
+
+          a.title ==
+              submission
+                  .assignmentTitle,
+        );
+
+        double percentage =
+
+            (
+                submission.totalMarks /
+                    assignment.totalMarks
+            ) * 100;
+
+        total += percentage;
+      }
+
+      averagePercentage =
+          total /
+              studentSubmissions
+                  .length;
     }
 
     return Scaffold(
@@ -159,7 +179,7 @@ class StudentGradesScreen
                     children: [
 
                       const Text(
-                        'Average Score',
+                        'Average Percentage',
 
                         style: TextStyle(
                           color:
@@ -172,8 +192,7 @@ class StudentGradesScreen
                       const SizedBox(height: 8),
 
                       Text(
-                        average
-                            .toStringAsFixed(1),
+                        '${averagePercentage.toStringAsFixed(1)}%',
 
                         style:
                         const TextStyle(
@@ -217,9 +236,25 @@ class StudentGradesScreen
           ...studentSubmissions.map(
                   (submission) {
 
+                final assignment =
+                assignments.firstWhere(
+
+                      (a) =>
+
+                  a.title ==
+                      submission
+                          .assignmentTitle,
+                );
+
+                double percentage =
+
+                    (
+                        submission.totalMarks /
+                            assignment.totalMarks
+                    ) * 100;
+
                 bool passed =
-                    submission.totalMarks
-                        >= 50;
+                    percentage >= 50;
 
                 return Container(
 
@@ -361,7 +396,7 @@ class StudentGradesScreen
                           children: [
 
                             const Text(
-                              'Score',
+                              'Final Score',
 
                               style:
                               TextStyle(
@@ -376,7 +411,8 @@ class StudentGradesScreen
                                 height: 8),
 
                             Text(
-                              '${submission.totalMarks} / 100',
+
+                              '${submission.totalMarks} / ${assignment.totalMarks}',
 
                               style:
                               TextStyle(
@@ -389,6 +425,27 @@ class StudentGradesScreen
                                 fontWeight:
                                 FontWeight
                                     .bold,
+                              ),
+                            ),
+
+                            const SizedBox(
+                                height: 8),
+
+                            Text(
+
+                              '${percentage.toStringAsFixed(0)}%',
+
+                              style:
+                              TextStyle(
+
+                                color:
+                                Colors.blue
+                                    .shade900,
+
+                                fontSize: 22,
+
+                                fontWeight:
+                                FontWeight.bold,
                               ),
                             ),
                           ],

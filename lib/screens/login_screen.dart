@@ -10,6 +10,8 @@ import 'student_home_screen.dart';
 
 import 'lecturer_home_screen.dart';
 
+import 'admin_home_screen.dart';
+
 import '../models/user.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -46,13 +48,41 @@ class _LoginScreenState
     await StorageService.loadUsers();
 
     /// FIRST APP RUN
-    if (savedUsers.isEmpty) {
+    /// FIRST RUN
+if (savedUsers.isEmpty) {
 
-      savedUsers = users;
+  savedUsers = users;
 
-      await StorageService.saveUsers(
-          users);
-    }
+  await StorageService.saveUsers(users);
+}
+
+/// ENSURE ADMIN EXISTS
+bool adminExists = savedUsers.any(
+
+      (u) =>
+
+  u.regNumber == 'ADMIN001',
+);
+
+if (!adminExists) {
+
+  savedUsers.add(
+
+    AppUser(
+
+      fullName: 'System Admin',
+
+      regNumber: 'ADMIN001',
+
+      password: '1234',
+
+      role: 'Admin',
+    ),
+  );
+
+  await StorageService.saveUsers(
+      savedUsers);
+}
 
     final foundUser =
     savedUsers.where((user) {
@@ -83,6 +113,7 @@ class _LoginScreenState
       return;
     }
 
+    /// STUDENT
     if (selectedRole == 'Student') {
 
       Navigator.pushReplacement(
@@ -98,7 +129,11 @@ class _LoginScreenState
       );
     }
 
-    else {
+    /// LECTURER
+    else if (
+    selectedRole ==
+        'Lecturer'
+    ) {
 
       Navigator.pushReplacement(
         context,
@@ -106,6 +141,22 @@ class _LoginScreenState
         MaterialPageRoute(
           builder: (_) =>
               LecturerHomeScreen(
+                user:
+                foundUser.first,
+              ),
+        ),
+      );
+    }
+
+    /// ADMIN
+    else {
+
+      Navigator.pushReplacement(
+        context,
+
+        MaterialPageRoute(
+          builder: (_) =>
+              AdminHomeScreen(
                 user:
                 foundUser.first,
               ),
@@ -476,6 +527,7 @@ class _LoginScreenState
 
                               items: [
 
+                                /// STUDENT
                                 DropdownMenuItem(
 
                                   value:
@@ -523,6 +575,7 @@ class _LoginScreenState
                                   ),
                                 ),
 
+                                /// LECTURER
                                 DropdownMenuItem(
 
                                   value:
@@ -565,6 +618,53 @@ class _LoginScreenState
 
                                       const Text(
                                           'Lecturer'),
+                                    ],
+                                  ),
+                                ),
+
+                                /// ADMIN
+                                DropdownMenuItem(
+
+                                  value:
+                                  'Admin',
+
+                                  child: Row(
+                                    children: [
+
+                                      Container(
+
+                                        padding:
+                                        const EdgeInsets
+                                            .all(8),
+
+                                        decoration:
+                                        BoxDecoration(
+                                          color: Colors
+                                              .deepPurple
+                                              .shade100,
+
+                                          borderRadius:
+                                          BorderRadius
+                                              .circular(
+                                              10),
+                                        ),
+
+                                        child: Icon(
+                                          Icons.admin_panel_settings,
+
+                                          color: Colors
+                                              .deepPurple
+                                              .shade700,
+
+                                          size: 20,
+                                        ),
+                                      ),
+
+                                      const SizedBox(
+                                          width: 14),
+
+                                      const Text(
+                                          'Admin'),
                                     ],
                                   ),
                                 ),

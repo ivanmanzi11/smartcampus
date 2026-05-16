@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../data/app_data.dart';
 import 'submission_detail_screen.dart';
 
@@ -6,14 +7,11 @@ class SubmissionsScreen extends StatefulWidget {
 
   final String assignmentTitle;
 
-  /// ADD THIS
   final bool isDarkMode;
 
   const SubmissionsScreen({
     super.key,
     required this.assignmentTitle,
-
-    /// ADD THIS
     required this.isDarkMode,
   });
 
@@ -29,61 +27,99 @@ class _SubmissionsScreenState
 
   @override
   void initState() {
+
     super.initState();
 
-    filteredSubmissions = submissions
-        .where(
-          (submission) =>
-      submission.assignmentTitle ==
-          widget.assignmentTitle,
-    )
-        .toList();
+    filteredSubmissions =
+        submissions.where(
+
+              (submission) =>
+
+          submission.assignmentTitle ==
+              widget.assignmentTitle,
+    ).toList();
   }
 
-  void deleteSubmission(int index) {
+  void deleteSubmission(
+      int index) {
+
     showDialog(
+
       context: context,
+
       builder: (context) {
+
         return AlertDialog(
-          title: const Text('Delete Submission'),
-          content: const Text(
+
+          title:
+          const Text(
+              'Delete Submission'),
+
+          content:
+          const Text(
             'Are you sure you want to delete this submission?',
           ),
 
           actions: [
 
             TextButton(
+
               onPressed: () {
-                Navigator.pop(context);
+
+                Navigator.pop(
+                    context);
               },
-              child: const Text('Cancel'),
+
+              child:
+              const Text(
+                  'Cancel'),
             ),
 
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () {
-                setState(() {
-                  submissions.remove(
-                      filteredSubmissions[index]);
 
-                  filteredSubmissions.removeAt(index);
+              style:
+              ElevatedButton
+                  .styleFrom(
+
+                backgroundColor:
+                Colors.red,
+
+                foregroundColor:
+                Colors.white,
+              ),
+
+              onPressed: () {
+
+                setState(() {
+
+                  submissions.remove(
+                      filteredSubmissions[
+                      index]);
+
+                  filteredSubmissions
+                      .removeAt(
+                      index);
                 });
 
-                Navigator.pop(context);
+                Navigator.pop(
+                    context);
 
-                ScaffoldMessenger.of(context)
+                ScaffoldMessenger.of(
+                    context)
                     .showSnackBar(
+
                   const SnackBar(
+
                     content: Text(
                       'Submission deleted successfully',
                     ),
                   ),
                 );
               },
-              child: const Text('Delete'),
+
+              child:
+              const Text(
+                  'Delete'),
             ),
           ],
         );
@@ -91,110 +127,183 @@ class _SubmissionsScreenState
     );
   }
 
-  Color getCardColor(int index) {
+  Color getCardColor(
+      int index) {
+
     List<Color> colors = [
+
       Colors.blue.shade50,
       Colors.indigo.shade50,
       Colors.lightBlue.shade50,
       Colors.cyan.shade50,
     ];
 
-    return colors[index % colors.length];
+    return colors[
+    index %
+        colors.length];
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+      BuildContext context) {
+
     return Scaffold(
-      backgroundColor: widget.isDarkMode
-    ? const Color(0xFF121212)
-    : const Color(0xFFF4F7FC),
+
+      backgroundColor:
+      widget.isDarkMode
+          ? const Color(
+          0xFF121212)
+          : const Color(
+          0xFFF4F7FC),
 
       appBar: AppBar(
+
         backgroundColor:
-    widget.isDarkMode
-        ? Colors.black
-        : Colors.blue,
+        widget.isDarkMode
+            ? Colors.black
+            : Colors.blue,
+
         elevation: 0,
+
         title: const Text(
+
           'Student Submissions',
-          style: TextStyle(color: Colors.white),
+
+          style: TextStyle(
+            color: Colors.white,
+          ),
         ),
       ),
 
-      body: filteredSubmissions.isEmpty
+      body:
+      filteredSubmissions
+          .isEmpty
+
           ? const Center(
+
         child: Text(
+
           'No submissions yet',
-          style: TextStyle(fontSize: 18),
+
+          style: TextStyle(
+            fontSize: 18,
+          ),
         ),
       )
 
           : ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: filteredSubmissions.length,
 
-        itemBuilder: (context, index) {
+        padding:
+        const EdgeInsets.all(
+            16),
+
+        itemCount:
+        filteredSubmissions
+            .length,
+
+        itemBuilder:
+            (context, index) {
 
           final submission =
-          filteredSubmissions[index];
+          filteredSubmissions[
+          index];
 
           return Container(
-            margin:
-            const EdgeInsets.only(bottom: 18),
 
-            decoration: BoxDecoration(
-              color: widget.isDarkMode
-    ? Colors.grey.shade900
-    : getCardColor(index),
+            margin:
+            const EdgeInsets.only(
+                bottom: 18),
+
+            decoration:
+            BoxDecoration(
+
+              color:
+              widget.isDarkMode
+                  ? Colors.grey
+                  .shade900
+                  : getCardColor(
+                  index),
 
               borderRadius:
-              BorderRadius.circular(22),
+              BorderRadius.circular(
+                  22),
 
               boxShadow: [
+
                 BoxShadow(
-                  color: Colors.black12,
+
+                  color:
+                  Colors.black12,
+
                   blurRadius: 6,
-                  offset: const Offset(0, 3),
+
+                  offset:
+                  const Offset(
+                      0,
+                      3),
                 ),
               ],
             ),
 
             child: Padding(
-              padding: const EdgeInsets.all(18),
+
+              padding:
+              const EdgeInsets.all(
+                  18),
 
               child: Column(
+
                 children: [
 
                   /// TOP ROW
                   Row(
+
                     children: [
 
                       /// PROFILE
                       CircleAvatar(
+
                         radius: 28,
+
                         backgroundColor:
-                        Colors.blue.shade200,
+                        Colors.blue
+                            .shade200,
 
                         child: Text(
-                          submission.studentName[0]
+
+                          submission
+                              .studentName[
+                          0]
                               .toUpperCase(),
 
-                          style: TextStyle(
-  color: widget.isDarkMode
-      ? Colors.black54
-      : Colors.white,
+                          style:
+                          TextStyle(
 
-  fontWeight: FontWeight.bold,
-  fontSize: 22,
-),
+                            color:
+                            widget.isDarkMode
+                                ? Colors
+                                .black54
+                                : Colors
+                                .white,
+
+                            fontWeight:
+                            FontWeight
+                                .bold,
+
+                            fontSize:
+                            22,
+                          ),
                         ),
                       ),
 
-                      const SizedBox(width: 16),
+                      const SizedBox(
+                          width: 16),
 
                       /// STUDENT INFO
                       Expanded(
+
                         child: Column(
+
                           crossAxisAlignment:
                           CrossAxisAlignment
                               .start,
@@ -202,28 +311,48 @@ class _SubmissionsScreenState
                           children: [
 
                             Text(
-                              submission.studentName,
+
+                              submission
+                                  .studentName,
 
                               style:
                               TextStyle(
-  fontSize: 18,
-  fontWeight: FontWeight.bold,
 
-  color: widget.isDarkMode
-      ? Colors.white
-      : Colors.black,
-),
+                                fontSize:
+                                18,
+
+                                fontWeight:
+                                FontWeight
+                                    .bold,
+
+                                color:
+                                widget.isDarkMode
+                                    ? Colors
+                                    .white
+                                    : Colors
+                                    .black,
+                              ),
                             ),
 
-                            const SizedBox(height: 4),
+                            const SizedBox(
+                                height:
+                                4),
 
                             Text(
-                              submission.regNumber,
 
-                              style: TextStyle(
-                                color: widget.isDarkMode
-    ? Colors.white70
-    : Colors.grey.shade700,
+                              submission
+                                  .regNumber,
+
+                              style:
+                              TextStyle(
+
+                                color:
+                                widget.isDarkMode
+                                    ? Colors
+                                    .white70
+                                    : Colors
+                                    .grey
+                                    .shade700,
                               ),
                             ),
                           ],
@@ -232,19 +361,25 @@ class _SubmissionsScreenState
 
                       /// DELETE BUTTON
                       IconButton(
+
                         onPressed: () {
+
                           deleteSubmission(
                               index);
                         },
 
                         icon: Container(
+
                           padding:
                           const EdgeInsets
-                              .all(8),
+                              .all(
+                              8),
 
                           decoration:
                           BoxDecoration(
-                            color: Colors.red
+
+                            color:
+                            Colors.red
                                 .shade100,
 
                             borderRadius:
@@ -253,28 +388,41 @@ class _SubmissionsScreenState
                                 12),
                           ),
 
-                          child: const Icon(
+                          child:
+                          const Icon(
+
                             Icons.delete,
-                            color: Colors.red,
+
+                            color:
+                            Colors.red,
                           ),
                         ),
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 18),
+                  const SizedBox(
+                      height: 18),
 
                   /// ANSWER PREVIEW
                   Container(
-                    width: double.infinity,
+
+                    width:
+                    double.infinity,
 
                     padding:
-                    const EdgeInsets.all(14),
+                    const EdgeInsets
+                        .all(14),
 
-                    decoration: BoxDecoration(
-                      color: widget.isDarkMode
-    ? Colors.black54
-    : Colors.white,
+                    decoration:
+                    BoxDecoration(
+
+                      color:
+                      widget.isDarkMode
+                          ? Colors
+                          .black54
+                          : Colors
+                          .white,
 
                       borderRadius:
                       BorderRadius.circular(
@@ -282,6 +430,7 @@ class _SubmissionsScreenState
                     ),
 
                     child: Column(
+
                       crossAxisAlignment:
                       CrossAxisAlignment
                           .start,
@@ -289,20 +438,31 @@ class _SubmissionsScreenState
                       children: [
 
                         Row(
+
                           children: [
+
                             Icon(
-                              Icons.description,
-                              color: Colors
-                                  .blue.shade700,
+
+                              Icons
+                                  .description,
+
+                              color:
+                              Colors
+                                  .blue
+                                  .shade700,
                             ),
 
                             const SizedBox(
-                                width: 8),
+                                width:
+                                8),
 
                             const Text(
+
                               'Submission Preview',
 
-                              style: TextStyle(
+                              style:
+                              TextStyle(
+
                                 fontWeight:
                                 FontWeight
                                     .bold,
@@ -311,12 +471,22 @@ class _SubmissionsScreenState
                           ],
                         ),
 
-                        const SizedBox(height: 10),
+                        const SizedBox(
+                            height:
+                            10),
 
                         Text(
-                          submission.answer,
 
-                          maxLines: 3,
+                          submission
+                              .answers
+                              .map(
+                                  (a) =>
+                              a["answer"])
+                              .join(
+                              "\n\n"),
+
+                          maxLines:
+                          3,
 
                           overflow:
                           TextOverflow
@@ -324,30 +494,40 @@ class _SubmissionsScreenState
 
                           style:
                           TextStyle(
-  height: 1.4,
 
-  color: widget.isDarkMode
-      ? Colors.white70
-      : Colors.black87,
-),
+                            height:
+                            1.4,
+
+                            color:
+                            widget.isDarkMode
+                                ? Colors
+                                .white70
+                                : Colors
+                                .black87,
+                          ),
                         ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: 18),
+                  const SizedBox(
+                      height: 18),
 
-                  /// BUTTONS
+                  /// BUTTON
                   Row(
+
                     children: [
 
                       Expanded(
+
                         child:
-                        ElevatedButton.icon(
+                        ElevatedButton
+                            .icon(
 
                           style:
                           ElevatedButton
                               .styleFrom(
+
                             backgroundColor:
                             Colors.blue,
 
@@ -357,11 +537,13 @@ class _SubmissionsScreenState
                             padding:
                             const EdgeInsets
                                 .symmetric(
-                              vertical: 14,
+                              vertical:
+                              14,
                             ),
 
                             shape:
                             RoundedRectangleBorder(
+
                               borderRadius:
                               BorderRadius
                                   .circular(
@@ -369,28 +551,39 @@ class _SubmissionsScreenState
                             ),
                           ),
 
-                          onPressed: () {
-                            Navigator.push(
+                          onPressed:
+                              () {
+
+                            Navigator
+                                .push(
+
                               context,
 
                               MaterialPageRoute(
-                                builder: (_) => SubmissionDetailScreen(
-  submission: submission,
 
-  /// ADD THIS
-  isDarkMode: widget.isDarkMode,
-),
+                                builder:
+                                    (_) => SubmissionDetailScreen(
+
+                                  submission:
+                                  submission,
+
+                                  isDarkMode:
+                                  widget.isDarkMode,
+                                ),
                               ),
                             );
                           },
 
                           icon:
-                          const Icon(Icons
-                              .visibility),
+                          const Icon(
+                            Icons
+                                .visibility,
+                          ),
 
                           label:
                           const Text(
-                              'View Details'),
+                            'View Details',
+                          ),
                         ),
                       ),
                     ],

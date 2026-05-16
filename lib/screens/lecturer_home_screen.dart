@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../models/user.dart';
 import '../data/app_data.dart';
+
 import 'create_assignment_screen.dart';
 import 'submissions_screen.dart';
 import 'login_screen.dart';
 import 'settings_screen.dart';
+
 import '../services/storage_service.dart';
 
 class LecturerHomeScreen extends StatefulWidget {
@@ -34,38 +37,38 @@ class _LecturerHomeScreenState
 
   Future<void> loadSavedData() async {
 
-  /// LOAD ASSIGNMENTS
-  final savedAssignments =
+    /// LOAD ASSIGNMENTS
+    final savedAssignments =
 
-  await StorageService
-      .loadAssignments();
+    await StorageService
+        .loadAssignments();
 
-  if (savedAssignments
-      .isNotEmpty) {
+    if (savedAssignments
+        .isNotEmpty) {
 
-    assignments.clear();
+      assignments.clear();
 
-    assignments.addAll(
-        savedAssignments);
+      assignments.addAll(
+          savedAssignments);
+    }
+
+    /// LOAD SUBMISSIONS
+    final savedSubmissions =
+
+    await StorageService
+        .loadSubmissions();
+
+    if (savedSubmissions
+        .isNotEmpty) {
+
+      submissions.clear();
+
+      submissions.addAll(
+          savedSubmissions);
+    }
+
+    setState(() {});
   }
-
-  /// LOAD SUBMISSIONS
-  final savedSubmissions =
-
-  await StorageService
-      .loadSubmissions();
-
-  if (savedSubmissions
-      .isNotEmpty) {
-
-    submissions.clear();
-
-    submissions.addAll(
-        savedSubmissions);
-  }
-
-  setState(() {});
-}
 
   void deleteAssignment(int index) {
 
@@ -87,6 +90,7 @@ class _LecturerHomeScreenState
           actions: [
 
             TextButton(
+
               onPressed: () {
                 Navigator.pop(context);
               },
@@ -139,11 +143,12 @@ class _LecturerHomeScreenState
   @override
   void initState() {
 
-  super.initState();
+    super.initState();
 
-  loadSavedData();
-}
+    loadSavedData();
+  }
 
+  @override
   Widget build(BuildContext context) {
 
     final filteredAssignments =
@@ -195,40 +200,44 @@ class _LecturerHomeScreenState
 
             onTap: () async {
 
-  final result =
-  await Navigator.push(
+              final result =
+              await Navigator.push(
 
-    context,
+                context,
 
-    MaterialPageRoute(
-      builder: (_) =>
-          SettingsScreen(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      SettingsScreen(
 
-            isDarkMode:
-            isDarkMode,
+                        isDarkMode:
+                        isDarkMode,
 
-            onThemeChanged:
-                (value) {
+                        onThemeChanged:
+                            (value) {
 
-              setState(() {
-                isDarkMode = value;
-              });
+                          setState(() {
+                            isDarkMode =
+                                value;
+                          });
+                        },
+
+                        user:
+                        widget.user,
+                      ),
+                ),
+              );
+
+              if (result != null) {
+
+                setState(() {
+                  isDarkMode =
+                      result;
+                });
+              }
+
+              setState(() {});
             },
 
-            user: widget.user,
-          ),
-    ),
-  );
-
-  if (result != null) {
-
-    setState(() {
-      isDarkMode = result;
-    });
-  }
-
-  setState(() {});
-},
             child: Padding(
 
               padding:
@@ -239,13 +248,14 @@ class _LecturerHomeScreenState
                 children: [
 
                   CircleAvatar(
-  radius: 18,
+                    radius: 18,
 
-  backgroundImage:
-  AssetImage(
-    widget.user.profileImage,
-  ),
-),
+                    backgroundImage:
+                    AssetImage(
+                      widget.user
+                          .profileImage,
+                    ),
+                  ),
 
                   const SizedBox(width: 4),
 
@@ -272,7 +282,10 @@ class _LecturerHomeScreenState
           Container(
 
             padding:
-            const EdgeInsets.all(20),
+            const EdgeInsets.symmetric(
+              horizontal: 18,
+              vertical: 14,
+            ),
 
             decoration: BoxDecoration(
 
@@ -291,22 +304,23 @@ class _LecturerHomeScreenState
               ),
 
               borderRadius:
-              BorderRadius.circular(26),
+              BorderRadius.circular(22),
             ),
 
             child: Row(
               children: [
 
                 CircleAvatar(
-  radius: 38,
+                  radius: 30,
 
-  backgroundImage:
-  AssetImage(
-    widget.user.profileImage,
-  ),
-),
+                  backgroundImage:
+                  AssetImage(
+                    widget.user
+                        .profileImage,
+                  ),
+                ),
 
-                const SizedBox(width: 18),
+                const SizedBox(width: 14),
 
                 Expanded(
                   child: Column(
@@ -320,22 +334,22 @@ class _LecturerHomeScreenState
 
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 24,
+                          fontSize: 20,
                           fontWeight:
                           FontWeight.bold,
                         ),
                       ),
 
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
 
-                      Text(
+                      const Text(
                         'Lecturer',
 
                         style: TextStyle(
-                          color: Colors.white
-                              .withOpacity(0.8),
-
-                          fontSize: 16,
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight:
+                          FontWeight.bold,
                         ),
                       ),
                     ],
@@ -345,7 +359,7 @@ class _LecturerHomeScreenState
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
 
           /// SEARCH BAR
           TextField(
@@ -396,7 +410,7 @@ class _LecturerHomeScreenState
             },
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
 
           /// STATISTICS
           Row(
@@ -417,7 +431,7 @@ class _LecturerHomeScreenState
                 ),
               ),
 
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
 
               Expanded(
                 child: buildStatCard(
@@ -457,11 +471,32 @@ class _LecturerHomeScreenState
                       assignment.title,
             ).length;
 
+            /// GRADING STATUS
+            final assignmentSubmissions =
+
+            submissions.where(
+
+                  (submission) =>
+
+              submission.assignmentTitle ==
+                  assignment.title,
+            ).toList();
+
+            bool allGraded =
+
+                assignmentSubmissions
+                    .isNotEmpty &&
+
+                    assignmentSubmissions
+                        .every(
+                          (s) => s.graded,
+                    );
+
             return Container(
 
               margin:
               const EdgeInsets.only(
-                  bottom: 18),
+                  bottom: 16),
 
               decoration: BoxDecoration(
 
@@ -472,7 +507,7 @@ class _LecturerHomeScreenState
 
                 borderRadius:
                 BorderRadius.circular(
-                    22),
+                    20),
 
                 boxShadow: [
                   BoxShadow(
@@ -488,7 +523,7 @@ class _LecturerHomeScreenState
               child: Padding(
 
                 padding:
-                const EdgeInsets.all(18),
+                const EdgeInsets.all(14),
 
                 child: Column(
                   children: [
@@ -497,7 +532,7 @@ class _LecturerHomeScreenState
                       children: [
 
                         CircleAvatar(
-                          radius: 28,
+                          radius: 22,
 
                           backgroundColor:
                           Colors.blue.shade100,
@@ -507,10 +542,12 @@ class _LecturerHomeScreenState
 
                             color:
                             Colors.blue.shade700,
+
+                            size: 20,
                           ),
                         ),
 
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 14),
 
                         Expanded(
                           child: Column(
@@ -524,7 +561,7 @@ class _LecturerHomeScreenState
                                 assignment.title,
 
                                 style: TextStyle(
-                                  fontSize: 18,
+                                  fontSize: 16,
 
                                   fontWeight:
                                   FontWeight.bold,
@@ -536,7 +573,7 @@ class _LecturerHomeScreenState
                                 ),
                               ),
 
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 4),
 
                               Text(
                                 assignment.course,
@@ -546,6 +583,8 @@ class _LecturerHomeScreenState
                                   isDarkMode
                                       ? Colors.white70
                                       : Colors.black54,
+
+                                  fontSize: 13,
                                 ),
                               ),
                             ],
@@ -581,15 +620,16 @@ class _LecturerHomeScreenState
                             child: const Icon(
                               Icons.delete,
                               color: Colors.red,
+                              size: 18,
                             ),
                           ),
                         ),
                       ],
                     ),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 12),
 
-                    /// SUBMISSION COUNT
+                    /// SUBMISSION STATUS
                     Container(
 
                       width:
@@ -597,52 +637,119 @@ class _LecturerHomeScreenState
 
                       padding:
                       const EdgeInsets
-                          .all(14),
+                          .all(12),
 
                       decoration: BoxDecoration(
 
                         color:
-                        isDarkMode
+                        allGraded
+
+                            ? Colors.green
+                            .shade100
+
+                            : isDarkMode
                             ? Colors.black54
                             : Colors.blue
                             .shade50,
 
                         borderRadius:
                         BorderRadius.circular(
-                            16),
+                            14),
                       ),
 
                       child: Row(
                         children: [
 
                           Icon(
-                            Icons.people,
+
+                            allGraded
+
+                                ? Icons.check_circle
+
+                                : Icons.people,
 
                             color:
-                            Colors.blue
+
+                            allGraded
+
+                                ? Colors.green
+                                .shade700
+
+                                : Colors.blue
                                 .shade700,
+
+                            size: 20,
                           ),
 
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 8),
 
-                          Text(
-                            '$count Submissions',
+                          Expanded(
+                            child: Text(
 
-                            style: TextStyle(
-                              fontWeight:
-                              FontWeight.bold,
+                              allGraded
 
-                              color:
-                              isDarkMode
-                                  ? Colors.white
-                                  : Colors.black,
+                                  ? 'All Submissions Graded'
+
+                                  : '$count Submissions',
+
+                              style: TextStyle(
+
+                                fontWeight:
+                                FontWeight.bold,
+
+                                color:
+                                isDarkMode
+                                    ? Colors.white
+                                    : Colors.black,
+
+                                fontSize: 13,
+                              ),
                             ),
                           ),
+
+                          if (allGraded)
+
+                            Container(
+
+                              padding:
+                              const EdgeInsets
+                                  .symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+
+                              decoration:
+                              BoxDecoration(
+
+                                color:
+                                Colors.green,
+
+                                borderRadius:
+                                BorderRadius.circular(
+                                    10),
+                              ),
+
+                              child: const Text(
+
+                                'GRADED',
+
+                                style: TextStyle(
+
+                                  color:
+                                  Colors.white,
+
+                                  fontSize: 11,
+
+                                  fontWeight:
+                                  FontWeight.bold,
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 12),
 
                     /// VIEW BUTTON
                     SizedBox(
@@ -666,7 +773,7 @@ class _LecturerHomeScreenState
                           padding:
                           const EdgeInsets
                               .symmetric(
-                            vertical: 15,
+                            vertical: 12,
                           ),
 
                           shape:
@@ -674,7 +781,7 @@ class _LecturerHomeScreenState
                             borderRadius:
                             BorderRadius
                                 .circular(
-                                16),
+                                14),
                           ),
                         ),
 
@@ -699,10 +806,17 @@ class _LecturerHomeScreenState
 
                         icon: const Icon(
                           Icons.visibility,
+                          size: 18,
                         ),
 
                         label: const Text(
                           'View Submissions',
+
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight:
+                            FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -759,44 +873,60 @@ class _LecturerHomeScreenState
     return Container(
 
       padding:
-      const EdgeInsets.all(18),
+      const EdgeInsets.symmetric(
+        vertical: 12,
+        horizontal: 10,
+      ),
 
       decoration: BoxDecoration(
+
         color: color,
 
         borderRadius:
-        BorderRadius.circular(20),
+        BorderRadius.circular(16),
       ),
 
       child: Column(
+        mainAxisSize:
+        MainAxisSize.min,
+
         children: [
 
           Icon(
             icon,
+
             color: Colors.white,
-            size: 30,
+
+            size: 22,
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
 
           Text(
             value,
 
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 28,
+
+              fontSize: 22,
+
               fontWeight:
               FontWeight.bold,
             ),
           ),
 
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
 
           Text(
             title,
 
             style: const TextStyle(
-              color: Colors.white70,
+              color: Colors.white,
+
+              fontSize: 14,
+
+              fontWeight:
+              FontWeight.w600,
             ),
           ),
         ],
